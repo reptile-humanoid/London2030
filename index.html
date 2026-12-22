@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>커튼콜 없는 런던 (The Unstaged London) — 2030 London Noir Archive</title>
+
+  <!-- Fonts: Playfair Display, Cinzel, Noto Serif KR, Pretendard -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Noto+Serif+KR:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+
+  <style>
+    :root {
+      --bg-deep: #0c0e12;
+      --bg-card: #141820;
+      --bg-card-hover: #191e28;
+      --bg-glass: rgba(12, 14, 18, 0.82);
+      --accent-gold: #c89d54;
+      --accent-gold-dim: rgba(200, 157, 84, 0.22);
+      --accent-gold-glow: rgba(200, 157, 84, 0.4);
+      --accent-rain: #6e859c;
+      --accent-rain-dim: rgba(110, 133, 156, 0.2);
+      --accent-crimson: #9e3b3b;
+      --text-cream: #e8e4dc;
+      --text-muted: #9da6b3;
+      --text-dim: #687382;
+      --border-subtle: rgba(200, 157, 84, 0.18);
+      --border-slate: rgba(110, 133, 156, 0.2);
+
+      --font-display: 'Playfair Display', 'Noto Serif KR', serif;
+      --font-cinzel: 'Cinzel', 'Noto Serif KR', serif;
+      --font-serif: 'Noto Serif KR', serif;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+      --nav-height: 70px;
+      --transition: 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-deep);
+      color: var(--text-cream);
+      font-family: var(--font-sans);
+      line-height: 1.7;
+    }
+
+    body {
+      position: relative;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(110, 133, 156, 0.08) 0%, transparent 55%),
+        radial-gradient(ellipse at 80% 100%, rgba(200, 157, 84, 0.06) 0%, transparent 55%),
+        var(--bg-deep);
+      overflow-x: clip;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb {
+      background: #272e3a;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-gold); }
+
+    /* Background Rain Canvas & Fog Layer */
+    #rain-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.55;
+    }
+
+    .fog-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 15% 25%, rgba(110, 133, 156, 0.07) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(200, 157, 84, 0.04) 0%, transparent 45%),
+        linear-gradient(180deg, rgba(12, 14, 18, 0.2) 0%, rgba(12, 14, 18, 0.6) 100%);
+      animation: fogDrift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes fogDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
+      100% { transform: translate3d(-1.5%, 1%, 0) scale(1.04); opacity: 1; }
+    }
+
+    /* Vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Header & Navigation */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--nav-height);
+      z-index: 100;
+      background: rgba(12, 14, 18, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: var(--transition);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-cream);
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--accent-gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-cinzel);
+      font-size: 0.9rem;
+      color: var(--accent-gold);
+      box-shadow: 0 0 12px var(--accent-gold-dim);
+      position: relative;
+    }
+
+    .brand-mark::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border: 1px dashed rgba(200, 157, 84, 0.35);
+      border-radius: 50%;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-title {
+      font-family: var(--font-cinzel);
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      color: var(--text-cream);
+    }
+
+    .brand-sub {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+    }
+
+    nav.desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    nav.desktop-nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.03em;
+      transition: color 0.25s;
+      position: relative;
+      padding: 6px 0;
+      white-space: nowrap;
+    }
+
+    nav.desktop-nav a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0%;
+      height: 1px;
+      background: var(--accent-gold);
+      transition: width 0.3s ease;
+    }
+
+    nav.desktop-nav a:hover,
+    nav.desktop-nav a.active {
+      color: var(--accent-gold);
+    }
+
+    nav.desktop-nav a:hover::after,
+    nav.desktop-nav a.active::after {
+      width: 100%;
+    }
+
+    /* Header Status Controls */
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .surveillance-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(20, 24, 32, 0.95);
+      border: 1px solid rgba(110, 133, 156, 0.3);
+      font-size: 0.72rem;
+      color: var(--accent-rain);
+      letter-spacing: 0.04em;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c85454;
+      box-shadow: 0 0 8px #c85454;
+      animation: pulseAlert 2s infinite;
+    }
+
+    @keyframes pulseAlert {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .bgm-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(200, 157, 84, 0.08);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-cream);
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .bgm-toggle:hover {
+      border-color: var(--accent-gold);
+      background: rgba(200, 157, 84, 0.16);
+    }
+
+    .bgm-toggle.playing {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      box-shadow: 0 0 14px var(--accent-gold-dim);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 11px;
+    }
+
+    .eq-bars span {
+      width: 2px;
+      height: 4px;
+      background: currentColor;
+      border-radius: 1px;
+      transition: height 0.2s;
+    }
+
+    .bgm-toggle.playing .eq-bars span:nth-child(1) { animation: eq 0.9s infinite 0.1s; }
+    .bgm-toggle.playing .eq-bars span:nth-child(2) { animation: eq 0.7s infinite 0.3s; }
+    .bgm-toggle.playing .eq-bars span:nth-child(3) { animation: eq 1.1s infinite 0.2s; }
+
+    @keyframes eq {
+      0%, 100% { height: 3px; }
+      50% { height: 11px; }
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: none;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-cream);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1.1rem;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      width: 100%;
+      background: rgba(12, 14, 18, 0.97);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 18px 24px 24px;
+      z-index: 99;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer a {
+      color: var(--text-cream);
+      text-decoration: none;
+      font-size: 0.95rem;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Main Content Wrapper */
+    main {
+      position: relative;
+      z-index: 10;
+    }
+
+    section {
+      padding: 96px 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-cinzel);
+      font-size: 0.78rem;
+      letter-spacing: 0.25em;
+      color: var(--accent-gold);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      font-weight: 600;
+      color: var(--text-cream);
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+    }
+
+    .section-divider {
+      width: 84px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+      margin: 0 auto 16px;
+      position: relative;
+    }
+
+    .section-divider::after {
+      content: '✦';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--bg-deep);
+      padding: 0 8px;
+      color: var(--accent-gold);
+      font-size: 0.75rem;
+    }
+
+    .section-desc {
+      max-width: 660px;
+      margin: 0 auto;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    /* Scroll Fade-in (applied to individual blocks for reliable reveal) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================
+       SECTION 1: HERO BANNER
+       ========================================= */
+    #hero {
+      min-height: 100vh;
+      max-width: 100%;
+      padding: calc(var(--nav-height) + 40px) 24px 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(200, 157, 84, 0.08) 0%, transparent 55%),
+        radial-gradient(circle at 50% 65%, rgba(110, 133, 156, 0.09) 0%, transparent 65%);
+    }
+
+    .hero-frame {
+      max-width: 900px;
+      padding: 56px 40px;
+      border: 1px solid rgba(200, 157, 84, 0.22);
+      background: linear-gradient(180deg, rgba(20, 24, 32, 0.72) 0%, rgba(12, 14, 18, 0.88) 100%);
+      backdrop-filter: blur(8px);
+      position: relative;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Art Deco Corner Ornaments */
+    .corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: var(--accent-gold);
+      border-style: solid;
+      opacity: 0.75;
+    }
+    .corner-tl { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
+    .corner-tr { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
+    .corner-bl { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
+    .corner-br { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+
+    .hero-meta {
+      font-family: var(--font-cinzel);
+      font-size: 0.82rem;
+      letter-spacing: 0.3em;
+      color: var(--accent-gold);
+      margin-bottom: 18px;
+      text-transform: uppercase;
+    }
+
+    .hero-title-en {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+      color: var(--accent-rain);
+      letter-spacing: 0.12em;
+      margin-bottom: 10px;
+    }
+
+    .hero-title-kr {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 5.2vw, 3.8rem);
+      font-weight: 700;
+      color: var(--text-cream);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      color: #d0cbc2;
+      font-weight: 300;
+      max-width: 680px;
+      margin: 0 auto 30px;
+      line-height: 1.8;
+    }
+
+    .genre-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 36px;
+    }
+
+    .tag-badge {
+      padding: 5px 13px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+      background: rgba(110, 133, 156, 0.12);
+      border: 1px solid rgba(110, 133, 156, 0.3);
+      color: #b5c4d4;
+      letter-spacing: 0.03em;
+      transition: var(--transition);
+    }
+
+    .tag-badge:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      transform: translateY(-2px);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      background: linear-gradient(135deg, #c89d54 0%, #9f7836 100%);
+      color: #0c0e12;
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      transition: var(--transition);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 24px var(--accent-gold-glow);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-cream);
+      font-size: 0.9rem;
+      text-decoration: none;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      background: rgba(200, 157, 84, 0.07);
+    }
+
+    /* =========================================
+       SECTION 2: WORLD & LOCATIONS
+       ========================================= */
+    .era-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--accent-gold);
+      padding: 30px 34px;
+      border-radius: 6px;
+      margin-bottom: 42px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .era-year-box {
+      text-align: center;
+      padding: 16px 22px;
+      border: 1px solid rgba(110, 133, 156, 0.25);
+      background: rgba(12, 14, 18, 0.7);
+      border-radius: 4px;
+    }
+
+    .era-year {
+      font-family: var(--font-cinzel);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      line-height: 1;
+    }
+
+    .era-city {
+      font-family: var(--font-cinzel);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      color: var(--accent-rain);
+      margin-top: 6px;
+    }
+
+    .era-content h3 {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      color: var(--text-cream);
+      margin-bottom: 8px;
+    }
+
+    .era-content p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    /* Location Tabs */
+    .location-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .tab-btn {
+      padding: 11px 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      color: var(--text-muted);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent-gold);
+      color: var(--text-cream);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, rgba(200, 157, 84, 0.16) 0%, rgba(20, 24, 32, 0.95) 100%);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .location-panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 36px;
+      animation: fadePanel 0.45s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .location-panel.active {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .loc-code {
+      font-family: var(--font-cinzel);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--accent-rain);
+      margin-bottom: 8px;
+    }
+
+    .loc-title {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      color: var(--text-cream);
+      margin-bottom: 14px;
+    }
+
+    .loc-desc {
+      color: #c8c4bc;
+      font-size: 0.96rem;
+      line-height: 1.85;
+      margin-bottom: 22px;
+    }
+
+    .loc-keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .loc-keyword {
+      font-size: 0.78rem;
+      padding: 4px 12px;
+      background: rgba(200, 157, 84, 0.08);
+      border: 1px solid rgba(200, 157, 84, 0.26);
+      color: var(--accent-gold);
+      border-radius: 4px;
+    }
+
+    .loc-atmosphere-card {
+      background: rgba(12, 14, 18, 0.78);
+      border: 1px solid var(--border-slate);
+      border-radius: 6px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .atm-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+      font-size: 0.85rem;
+      gap: 12px;
+    }
+
+    .atm-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .atm-label { color: var(--text-dim); flex-shrink: 0; }
+    .atm-val { color: var(--text-cream); font-family: var(--font-serif); text-align: right; }
+
+    /* =========================================
+       SECTION 3: CHARACTERS (2:3 VERTICAL PORTRAIT)
+       ========================================= */
+    .characters-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .character-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      transition: var(--transition);
+    }
+
+    .character-card:hover {
+      border-color: rgba(200, 157, 84, 0.42);
+    }
+
+    .char-portrait-col {
+      background: #0a0c10;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .char-portrait-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid rgba(200, 157, 84, 0.35);
+      background: linear-gradient(160deg, #161b24 0%, #0b0d11 100%);
+      box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8), 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .char-portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+
+    .character-card:hover .char-portrait-frame img {
+      transform: scale(1.03);
+    }
+
+    /* Fallback Placeholder when PNG is missing */
+    .portrait-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(200, 157, 84, 0.12) 0%, transparent 60%),
+        linear-gradient(180deg, #151a24 0%, #0b0d12 100%);
+    }
+
+    .char-portrait-frame.is-missing img {
+      display: none;
+    }
+
+    .char-portrait-frame.is-missing .portrait-fallback {
+      display: flex;
+    }
+
+    .fallback-silhouette {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      border: 1px solid var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-cinzel);
+      font-size: 1.8rem;
+      color: var(--accent-gold);
+      margin-bottom: 18px;
+      background: rgba(200, 157, 84, 0.06);
+    }
+
+    .fallback-file {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--accent-rain);
+      background: rgba(110, 133, 156, 0.12);
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-top: 10px;
+    }
+
+    .char-info-col {
+      padding: 34px 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .char-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      padding-bottom: 18px;
+    }
+
+    .char-name-en {
+      font-family: var(--font-display);
+      font-style: italic;
+      color: var(--accent-gold);
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+    }
+
+    .char-name-kr {
+      font-family: var(--font-serif);
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--text-cream);
+      line-height: 1.2;
+    }
+
+    .char-role {
+      font-size: 0.88rem;
+      color: var(--accent-rain);
+      margin-top: 4px;
+    }
+
+    .char-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .stat-chip {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(200, 157, 84, 0.1);
+      border: 1px solid rgba(200, 157, 84, 0.28);
+      color: var(--accent-gold);
+      letter-spacing: 0.03em;
+    }
+
+    .char-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: rgba(12, 14, 18, 0.6);
+      border: 1px solid var(--border-slate);
+      border-radius: 6px;
+      padding: 12px 16px;
+    }
+
+    .meta-item span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      margin-bottom: 2px;
+    }
+
+    .meta-item strong {
+      font-size: 0.86rem;
+      color: var(--text-cream);
+      font-weight: 500;
+    }
+
+    .char-quote {
+      padding: 16px 20px;
+      background: rgba(12, 14, 18, 0.75);
+      border-left: 3px solid var(--accent-gold);
+      border-radius: 0 6px 6px 0;
+    }
+
+    .char-quote-en {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--text-cream);
+      margin-bottom: 6px;
+    }
+
+    .char-quote-kr {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .char-detail-block h4 {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .char-detail-block p {
+      font-size: 0.92rem;
+      color: #c8c4bc;
+      line-height: 1.75;
+    }
+
+    .char-prefs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .pref-box {
+      background: rgba(12, 14, 18, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 6px;
+      padding: 14px;
+    }
+
+    .pref-box h5 {
+      font-family: var(--font-cinzel);
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      color: var(--accent-rain);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .pref-box.like h5 { color: var(--accent-gold); }
+    .pref-box.dislike h5 { color: #b86b6b; }
+
+    .pref-box ul {
+      list-style: none;
+      font-size: 0.84rem;
+      color: #c4c0b8;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pref-box ul li::before {
+      content: '· ';
+      color: var(--accent-gold);
+      font-weight: bold;
+    }
+
+    /* =========================================
+       SECTION 4: NARRATIVE & RELATIONSHIP DYNAMICS
+       ========================================= */
+    .triangle-diagram-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 36px 24px;
+      margin-bottom: 42px;
+      text-align: center;
+      position: relative;
+    }
+
+    .triangle-svg-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .triangle-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .dynamics-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .dyn-tab-btn {
+      padding: 16px 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      border-radius: 8px;
+      color: var(--text-muted);
+      text-align: left;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .dyn-tab-btn:hover {
+      border-color: var(--accent-gold);
+      color: var(--text-cream);
+    }
+
+    .dyn-tab-btn.active {
+      border-color: var(--accent-gold);
+      background: linear-gradient(180deg, rgba(200, 157, 84, 0.14) 0%, var(--bg-card) 100%);
+      color: var(--text-cream);
+    }
+
+    .dyn-tab-num {
+      display: block;
+      font-family: var(--font-cinzel);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--accent-gold);
+      margin-bottom: 4px;
+    }
+
+    .dyn-tab-title {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .dyn-panel {
+      display: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 34px;
+      animation: fadePanel 0.4s ease;
+    }
+
+    .dyn-panel.active {
+      display: block;
+    }
+
+    .stages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .stage-card {
+      background: rgba(12, 14, 18, 0.7);
+      border: 1px solid var(--border-slate);
+      border-top: 2px solid var(--accent-gold);
+      border-radius: 6px;
+      padding: 24px;
+      position: relative;
+    }
+
+    .stage-badge {
+      font-family: var(--font-cinzel);
+      font-size: 0.72rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.14em;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .stage-card h4 {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: var(--text-cream);
+      margin-bottom: 10px;
+    }
+
+    .stage-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .motif-card {
+      background: rgba(12, 14, 18, 0.7);
+      border: 1px solid var(--border-slate);
+      border-radius: 6px;
+      padding: 24px;
+    }
+
+    .motif-card h4 {
+      font-family: var(--font-serif);
+      color: var(--accent-gold);
+      font-size: 1.08rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .motif-card p, .motif-card li {
+      font-size: 0.9rem;
+      color: #c7c3bb;
+      line-height: 1.75;
+    }
+
+    .motif-card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================
+       SECTION 5: CLASSIFIED ARCHIVE (HIDDEN LORE)
+       ========================================= */
+    .archive-console {
+      background: linear-gradient(180deg, #12161f 0%, #0d1016 100%);
+      border: 1px solid rgba(200, 157, 84, 0.3);
+      border-radius: 10px;
+      padding: 32px;
+      margin-bottom: 34px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 32px;
+      align-items: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Interactive Pocket Watch Dial */
+    .watch-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pocket-watch {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      border: 3px solid var(--accent-gold);
+      background: radial-gradient(circle, #181d27 0%, #0b0d11 100%);
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(200, 157, 84, 0.2), inset 0 0 18px rgba(0, 0, 0, 0.9);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pocket-watch::before {
+      content: '';
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 12px;
+      border: 2px solid var(--accent-gold);
+      border-radius: 6px 6px 0 0;
+    }
+
+    .watch-face {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1px dashed rgba(200, 157, 84, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-cinzel);
+      font-size: 0.72rem;
+      color: var(--accent-gold);
+    }
+
+    .watch-hand-hour {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      width: 2px;
+      height: 26px;
+      background: var(--text-cream);
+      transform-origin: bottom center;
+      transform: translateX(-50%) rotate(40deg);
+      transition: transform 0.6s ease;
+    }
+
+    .watch-hand-min {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      width: 1.5px;
+      height: 38px;
+      background: var(--accent-gold);
+      transform-origin: bottom center;
+      transform: translateX(-50%) rotate(180deg);
+      transition: transform 0.6s ease;
+    }
+
+    .pocket-watch.unlocked .watch-hand-hour {
+      transform: translateX(-50%) rotate(255deg);
+    }
+    .pocket-watch.unlocked .watch-hand-min {
+      transform: translateX(-50%) rotate(180deg);
+    }
+
+    .watch-caption {
+      font-size: 0.74rem;
+      color: var(--accent-rain);
+      text-align: center;
+    }
+
+    .console-body h3 {
+      font-family: var(--font-cinzel);
+      font-size: 1.15rem;
+      color: var(--accent-gold);
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .console-body p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .unlock-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .code-input {
+      background: #0a0c10;
+      border: 1px solid var(--border-slate);
+      color: var(--text-cream);
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-family: var(--font-cinzel);
+      letter-spacing: 0.14em;
+      font-size: 0.9rem;
+      width: 210px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .code-input:focus {
+      border-color: var(--accent-gold);
+    }
+
+    .unlock-status-msg {
+      width: 100%;
+      font-size: 0.82rem;
+      margin-top: 6px;
+      min-height: 20px;
+      color: var(--accent-rain);
+    }
+
+    .unlock-status-msg.success { color: #7ac489; }
+    .unlock-status-msg.error { color: #d47171; }
+
+    /* Lore Cards */
+    .lore-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .lore-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-slate);
+      border-radius: 8px;
+      padding: 26px;
+      position: relative;
+      overflow: hidden;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: var(--transition);
+    }
+
+    .lore-card.unlocked {
+      border-color: rgba(200, 157, 84, 0.38);
+    }
+
+    .lore-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .lore-tag {
+      font-family: var(--font-cinzel);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: rgba(200, 157, 84, 0.12);
+      color: var(--accent-gold);
+      border: 1px solid rgba(200, 157, 84, 0.25);
+    }
+
+    .lore-tag.adrian {
+      background: rgba(110, 133, 156, 0.14);
+      color: #9bb4ce;
+      border-color: rgba(110, 133, 156, 0.35);
+    }
+
+    .lore-state {
+      font-size: 0.72rem;
+      font-family: monospace;
+      color: var(--text-dim);
+    }
+
+    .lore-card.unlocked .lore-state {
+      color: #7ac489;
+    }
+
+    .lore-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      color: var(--text-cream);
+      margin-bottom: 10px;
+    }
+
+    .lore-secret-text {
+      font-size: 0.9rem;
+      color: #cbc7bf;
+      line-height: 1.75;
+      transition: filter 0.4s ease, opacity 0.4s ease;
+    }
+
+    /* Locked Blur Overlay */
+    .lore-card:not(.unlocked) .lore-secret-body {
+      filter: blur(7px);
+      user-select: none;
+      opacity: 0.35;
+    }
+
+    .lore-lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 12, 16, 0.76);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 2;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    .lore-card.unlocked .lore-lock-overlay {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .lock-stamp {
+      font-family: monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      color: #c96464;
+      border: 1px solid rgba(201, 100, 100, 0.45);
+      padding: 5px 12px;
+      margin-bottom: 12px;
+      background: rgba(158, 59, 59, 0.1);
+    }
+
+    .lore-peek-btn {
+      background: transparent;
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      padding: 7px 14px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .lore-peek-btn:hover {
+      background: var(--accent-gold);
+      color: #0c0e12;
+      font-weight: 600;
+    }
+
+    /* =========================================
+       SECTION 6: PROLOGUES & COPY BUTTON
+       ========================================= */
+    .prologue-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .prologue-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 18px 26px;
+      background: rgba(12, 14, 18, 0.75);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .prologue-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pro-tab-btn {
+      padding: 9px 18px;
+      background: transparent;
+      border: 1px solid var(--border-slate);
+      color: var(--text-muted);
+      border-radius: 5px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .pro-tab-btn.active {
+      background: rgba(200, 157, 84, 0.16);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      font-weight: 600;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      background: rgba(200, 157, 84, 0.12);
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      border-radius: 5px;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .copy-btn:hover {
+      background: var(--accent-gold);
+      color: #0c0e12;
+      font-weight: 600;
+    }
+
+    .prologue-content {
+      display: none;
+      padding: 38px 40px;
+      animation: fadePanel 0.4s ease;
+    }
+
+    .prologue-content.active {
+      display: block;
+    }
+
+    .prologue-episode-label {
+      font-family: var(--font-cinzel);
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      color: var(--accent-rain);
+      margin-bottom: 8px;
+    }
+
+    .prologue-title {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      color: var(--text-cream);
+      margin-bottom: 22px;
+    }
+
+    .prologue-quote-box {
+      background: rgba(12, 14, 18, 0.65);
+      border-left: 3px solid var(--accent-gold);
+      padding: 26px 28px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.98rem;
+      color: #dedad2;
+      line-height: 1.9;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .prologue-char-note {
+      padding-left: 10px;
+      color: #c8c4bc;
+    }
+
+    .prologue-char-note strong {
+      color: var(--accent-gold);
+    }
+
+    .prologue-ending {
+      font-family: var(--font-serif);
+      font-style: italic;
+      color: var(--accent-gold);
+      padding-top: 8px;
+      border-top: 1px dashed rgba(200, 157, 84, 0.25);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 200;
+      background: #181d27;
+      border: 1px solid var(--accent-gold);
+      color: var(--text-cream);
+      padding: 13px 22px;
+      border-radius: 6px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid var(--border-subtle);
+      background: #090a0d;
+      padding: 44px 24px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 0.84rem;
+    }
+
+    .footer-title {
+      font-family: var(--font-cinzel);
+      color: var(--accent-gold);
+      letter-spacing: 0.18em;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    /* =========================================
+       RESPONSIVE BREAKPOINTS
+       ========================================= */
+    @media (max-width: 1080px) {
+      .surveillance-badge { display: none; }
+      .character-card {
+        grid-template-columns: 310px 1fr;
+      }
+      .char-prefs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 880px) {
+      nav.desktop-nav { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+
+      .era-banner {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .location-panel.active {
+        grid-template-columns: 1fr;
+      }
+
+      .character-card {
+        grid-template-columns: 1fr;
+      }
+
+      .char-portrait-col {
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+        max-width: 420px;
+        margin: 0 auto;
+        width: 100%;
+      }
+
+      .char-meta-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .dynamics-tabs,
+      .stages-grid,
+      .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .archive-console {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .unlock-controls {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 560px) {
+      section { padding: 72px 16px; }
+      .hero-frame { padding: 36px 20px; }
+      .char-info-col { padding: 24px 20px; }
+      .prologue-content { padding: 26px 20px; }
+      .prologue-quote-box { padding: 20px 18px; }
+      .bgm-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Rain & Atmosphere -->
+  <canvas id="rain-canvas" aria-hidden="true"></canvas>
+  <div class="fog-layer" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <a href="#hero" class="brand">
+        <div class="brand-mark">UL</div>
+        <div class="brand-text">
+          <span class="brand-title">THE UNSTAGED LONDON</span>
+          <span class="brand-sub">2030 NOIR ARCHIVE</span>
+        </div>
+      </a>
+
+      <nav class="desktop-nav" aria-label="주 메뉴">
+        <a href="#world">세계관·공간</a>
+        <a href="#characters">인물 프로필</a>
+        <a href="#dynamics">서사·관계도</a>
+        <a href="#archive">기밀 아카이브</a>
+        <a href="#prologues">프롤로그</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="surveillance-badge" title="2030 런던 경찰청 심리 예측 알고리즘 모니터링">
+          <span class="pulse-dot"></span>
+          <span>AI 심리 알고리즘 감시 중</span>
+        </div>
+
+        <button type="button" id="bgm-toggle" class="bgm-toggle" aria-pressed="false" title="런던 빗소리 사운드 켜기/끄기">
+          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="bgm-text">빗소리 BGM OFF</span>
+        </button>
+
+        <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="메뉴 열기">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="모바일 메뉴">
+    <a href="#world">세계관 &amp; 주요 공간</a>
+    <a href="#characters">주연 인물 프로필</a>
+    <a href="#dynamics">서사 시스템 &amp; 관계 역학</a>
+    <a href="#archive">기밀 아카이브 (HIDDEN LORE)</a>
+    <a href="#prologues">프롤로그 &amp; 시작 상황</a>
+  </nav>
+
+  <main>
+    <!-- =========================================
+         SECTION 1: HERO BANNER
+         ========================================= -->
+    <section id="hero">
+      <div class="hero-frame reveal visible">
+        <div class="corner corner-tl"></div>
+        <div class="corner corner-tr"></div>
+        <div class="corner corner-bl"></div>
+        <div class="corner corner-br"></div>
+
+        <div class="hero-meta">LONDON, 2030 · STORYCHAT PROJECT</div>
+        <p class="hero-title-en">The Unstaged London</p>
+        <h1 class="hero-title-kr">커튼콜 없는 런던</h1>
+        <p class="hero-subtitle">
+          “비 내리는 2030년 런던, 총상 입은 연극 연출가와<br />
+          그를 쫓는 소꿉친구 사이의 위태로운 피난처”
+        </p>
+
+        <div class="genre-tags" aria-label="장르 태그">
+          <span class="tag-badge">#로맨스</span>
+          <span class="tag-badge">#느와르</span>
+          <span class="tag-badge">#심리</span>
+          <span class="tag-badge">#범죄</span>
+          <span class="tag-badge">#스릴러</span>
+          <span class="tag-badge">#삼각관계</span>
+          <span class="tag-badge">#구원</span>
+          <span class="tag-badge">#슬로우번</span>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#characters" class="btn-primary">등장인물 살펴보기</a>
+          <a href="#prologues" class="btn-outline">프롤로그 바로가기</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         SECTION 2: WORLD & LOCATIONS
+         ========================================= -->
+    <section id="world">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">01 · World &amp; Locations</span>
+        <h2 class="section-title">시대적 배경 &amp; 주요 공간 아카이브</h2>
+        <div class="section-divider"></div>
+        <p class="section-desc">
+          차가운 빗줄기와 최첨단 감시망이 공존하는 2030년의 런던.
+          거짓된 각본과 낡은 벽난로의 온기가 교차하는 세 곳의 무대입니다.
+        </p>
+      </div>
+
+      <div class="era-banner reveal">
+        <div class="era-year-box">
+          <div class="era-year">2030</div>
+          <div class="era-city">LONDON, UK</div>
+        </div>
+        <div class="era-content">
+          <h3>심리 알고리즘의 시대, 여전히 안개 속에 갇힌 도시</h3>
+          <p>
+            AI 감시망과 범죄자의 행동을 예측하는 <strong>‘심리 알고리즘’</strong>이 도시 전체를 덮었지만,
+            안개 낀 뒷골목의 범죄와 인간의 고독은 여전히 시스템의 사각지대에 남아 있습니다.
+            이 회색지대에서는 객관적 진실보다 <strong>‘누가 서사를 연출하는가’</strong>가 모든 것을 지배합니다.
+          </p>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="location-tabs" role="tablist" aria-label="주요 공간 선택">
+          <button type="button" class="tab-btn active" data-loc="loc-house" role="tab" aria-selected="true">
+            <span>I. 당신의 외곽 정원 주택</span>
+          </button>
+          <button type="button" class="tab-btn" data-loc="loc-office" role="tab" aria-selected="false">
+            <span>II. 에이드리언의 탐정 사무소</span>
+          </button>
+          <button type="button" class="tab-btn" data-loc="loc-alley" role="tab" aria-selected="false">
+            <span>III. 런던 구시가지 뒷골목</span>
+          </button>
+        </div>
+
+        <!-- Location 1 -->
+        <div id="loc-house" class="location-panel active" role="tabpanel">
+          <div>
+            <div class="loc-code">SCENE 01 · THE SANCTUARY</div>
+            <h3 class="loc-title">당신의 외곽 정원 주택 (피난처)</h3>
+            <p class="loc-desc">
+              부모에게 물려받은, 낡고 마루가 삐걱거리는 2층 정원 주택. 런던의 차가운 감시망에서 한 발짝 비껴선 조용한 외곽에 자리하고 있습니다.
+              거실의 타오르는 벽난로, 주방의 낡은 주전자, 그리고 집 안을 은은하게 감도는 얼그레이 홍차 향은
+              가면 뒤에 숨어 살아온 에즈라에게 허락된 유일한 현실이자 안식처입니다.
+            </p>
+            <div class="loc-keywords">
+              <span class="loc-keyword">#벽난로_온기</span>
+              <span class="loc-keyword">#얼그레이_홍차</span>
+              <span class="loc-keyword">#삐걱거리는_마루</span>
+              <span class="loc-keyword">#유일한_피난처</span>
+            </div>
+          </div>
+          <div class="loc-atmosphere-card">
+            <div class="atm-row"><span class="atm-label">감시망 노출도</span><span class="atm-val">사각지대 (저위험)</span></div>
+            <div class="atm-row"><span class="atm-label">지배적 향기</span><span class="atm-val">얼그레이 찻잎, 젖은 흙, 장작</span></div>
+            <div class="atm-row"><span class="atm-label">주요 사운드</span><span class="atm-val">빗소리, 타자기 타건음, 찻잔 소리</span></div>
+            <div class="atm-row"><span class="atm-label">서사적 의미</span><span class="atm-val">연극이 멈추는 유일한 무대 뒤</span></div>
+          </div>
+        </div>
+
+        <!-- Location 2 -->
+        <div id="loc-office" class="location-panel" role="tabpanel">
+          <div>
+            <div class="loc-code">SCENE 02 · THE WATCHTOWER</div>
+            <h3 class="loc-title">에이드리언의 탐정 사무소</h3>
+            <p class="loc-desc">
+              템스강 인근 낡은 건물 2층. 문패 대신 녹슨 금속 문종이 걸려 있으며,
+              내부에는 흑백 사건 사진과 오래된 서류 철, 진한 블랙커피 냄새가 짙게 배어 있습니다.
+              창밖으로는 반쯤 무너진 다리와 짙은 안개 너머로 흐릿하게 깜빡이는 도시의 CCTV 불빛이 내다보입니다.
+            </p>
+            <div class="loc-keywords">
+              <span class="loc-keyword">#녹슨_문종</span>
+              <span class="loc-keyword">#진한_블랙커피</span>
+              <span class="loc-keyword">#흑백_사건파일</span>
+              <span class="loc-keyword">#템스강_안개</span>
+            </div>
+          </div>
+          <div class="loc-atmosphere-card">
+            <div class="atm-row"><span class="atm-label">감시망 노출도</span><span class="atm-val">경찰청 단말 간접 접속</span></div>
+            <div class="atm-row"><span class="atm-label">지배적 향기</span><span class="atm-val">쓴 블랙커피, 낡은 종이, 비릿한 강바람</span></div>
+            <div class="atm-row"><span class="atm-label">주요 사운드</span><span class="atm-val">회중시계 초침 소리, 서류 넘기는 소리</span></div>
+            <div class="atm-row"><span class="atm-label">서사적 의미</span><span class="atm-val">과거의 상처와 집요한 추적의 거점</span></div>
+          </div>
+        </div>
+
+        <!-- Location 3 -->
+        <div id="loc-alley" class="location-panel" role="tabpanel">
+          <div>
+            <div class="loc-code">SCENE 03 · THE UNDERSTAGE</div>
+            <h3 class="loc-title">런던 구시가지 뒷골목</h3>
+            <p class="loc-desc">
+              화려한 홀로그램과 네온사인 아래, 빗방울이 끊이지 않는 좁은 조약돌 골목과 오래된 철제 간판들이 얽혀 있는 곳.
+              AI 심리 알고리즘의 예측을 비웃듯 범죄 조직의 밀회와 배신, 그리고 쫓고 쫓기는 추격전이 벌어지는 어둠의 무대입니다.
+            </p>
+            <div class="loc-keywords">
+              <span class="loc-keyword">#젖은_조약돌</span>
+              <span class="loc-keyword">#네온사인_반사</span>
+              <span class="loc-keyword">#밀회와_추격</span>
+              <span class="loc-keyword">#어둠의_무대</span>
+            </div>
+          </div>
+          <div class="loc-atmosphere-card">
+            <div class="atm-row"><span class="atm-label">감시망 노출도</span><span class="atm-val">고위험 (수시 해킹 및 교란)</span></div>
+            <div class="atm-row"><span class="atm-label">지배적 향기</span><span class="atm-val">아스팔트 빗물, 화약, 차가운 금속</span></div>
+            <div class="atm-row"><span class="atm-label">주요 사운드</span><span class="atm-val">급박한 발소리, 사이렌, 철문 삐걱임</span></div>
+            <div class="atm-row"><span class="atm-label">서사적 의미</span><span class="atm-val">가면을 써야만 살아남는 피의 극장</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         SECTION 3: CHARACTERS (2:3 PORTRAIT LAYOUT)
+         ========================================= -->
+    <section id="characters">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">02 · Dramatis Personae</span>
+        <h2 class="section-title">주연 인물 프로필</h2>
+        <div class="section-divider"></div>
+        <p class="section-desc">
+          피를 흘리며 문 앞에 쓰러진 연극 연출가와, 오래도록 당신의 그림자를 지켜온 사설 탐정.
+          두 남자의 시선이 당신을 중심으로 첨예하게 교차합니다.
+        </p>
+      </div>
+
+      <div class="characters-stack">
+        <!-- CHARACTER 1: EZRA WREN -->
+        <article class="character-card reveal">
+          <div class="char-portrait-col">
+            <div class="char-portrait-frame">
+              <!-- 여기에 에즈라 세로 이미지 경로 입력 (같은 폴더 내 ezra_cover.PNG 권장, 2:3 비율) -->
+              <img
+                src="ezra_cover.PNG"
+                alt="에즈라 렌 (Ezra Wren) 세로 일러스트"
+                onerror="this.parentElement.classList.add('is-missing')"
+              />
+              <div class="portrait-fallback">
+                <div class="fallback-silhouette">E.W</div>
+                <p style="font-family: var(--font-serif); color: var(--text-cream); font-size: 1rem;">에즈라 렌 (Ezra Wren)</p>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">
+                  동일 경로에 세로형(2:3) 이미지를 추가하면<br />자동으로 표시됩니다.
+                </p>
+                <span class="fallback-file">ezra_cover.PNG</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="char-info-col">
+            <div class="char-top">
+              <div>
+                <div class="char-name-en">Ezra Wren</div>
+                <h3 class="char-name-kr">에즈라 렌</h3>
+                <div class="char-role">범죄 코디네이터 (범죄 조직의 연출가)</div>
+              </div>
+              <div class="char-badges">
+                <span class="stat-chip">ENTP</span>
+                <span class="stat-chip">7w8</span>
+                <span class="stat-chip">혼돈 중립 (Chaotic Neutral)</span>
+              </div>
+            </div>
+
+            <div class="char-meta-grid">
+              <div class="meta-item"><span>나이</span><strong>29세</strong></div>
+              <div class="meta-item"><span>신장</span><strong>184cm</strong></div>
+              <div class="meta-item"><span>국적</span><strong>영국 (런던)</strong></div>
+              <div class="meta-item"><span>흉터</span><strong>왼쪽 옆구리 총상</strong></div>
+            </div>
+
+            <blockquote class="char-quote">
+              <p class="char-quote-en">“Every fairy tale needs a good old-fashioned villain, don’t you think? Shame that I make such a terrible one.”</p>
+              <p class="char-quote-kr">“동화엔 늘 고전적인 악역이 필요한 법이지 안 그래? 내가 그 역할을 참 형편없이 해내서 아쉽지만.”</p>
+            </blockquote>
+
+            <div class="char-detail-block">
+              <h4>외형 &amp; 화법</h4>
+              <p>
+                흐트러진 중간 길이의 흑갈색 머리, 조명에 따라 빛깔이 변하는 회녹색 눈동자, 헐렁하게 걸친 고급 정장과 왼쪽 옆구리의 깊은 총상 흉터.
+                입꼬리가 비정상적으로 올라간 기이한 웃음을 짓고 있으며, 영국식 억양으로 말끝에 짧게 웃거나 방금 자신이 한 말을 스스로 흉내 내듯 반복하는 독특한 버릇이 있습니다.
+              </p>
+            </div>
+
+            <div class="char-prefs">
+              <div class="pref-box like">
+                <h5>Like</h5>
+                <ul>
+                  <li>얼그레이 홍차</li>
+                  <li>오래된 타자기</li>
+                  <li>직소 퍼즐, 연극 대본</li>
+                  <li>당신의 사소한 일상 습관 관찰하기</li>
+                </ul>
+              </div>
+              <div class="pref-box dislike">
+                <h5>Dislike</h5>
+                <ul>
+                  <li>예측 가능한 결말</li>
+                  <li>피 냄새</li>
+                  <li>자기 진심이 들키는 순간</li>
+                  <li>당신을 위협하는 모든 존재</li>
+                </ul>
+              </div>
+              <div class="pref-box">
+                <h5>Hobby</h5>
+                <ul>
+                  <li>사람의 행동 습관 분석</li>
+                  <li>타자기로 미완성 대본 고쳐 쓰기</li>
+                  <li>식은 홍차를 마시며 당신 바라보기</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CHARACTER 2: ADRIAN HOLT -->
+        <article class="character-card reveal">
+          <div class="char-portrait-col">
+            <div class="char-portrait-frame">
+              <!-- 여기에 에이드리언 세로 이미지 경로 입력 (같은 폴더 내 adrian_cover.PNG 권장, 2:3 비율) -->
+              <img
+                src="adrian_cover.PNG"
+                alt="에이드리언 홀트 (Adrian Holt) 세로 일러스트"
+                onerror="this.parentElement.classList.add('is-missing')"
+              />
+              <div class="portrait-fallback">
+                <div class="fallback-silhouette">A.H</div>
+                <p style="font-family: var(--font-serif); color: var(--text-cream); font-size: 1rem;">에이드리언 홀트 (Adrian Holt)</p>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 6px;">
+                  동일 경로에 세로형(2:3) 이미지를 추가하면<br />자동으로 표시됩니다.
+                </p>
+                <span class="fallback-file">adrian_cover.PNG</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="char-info-col">
+            <div class="char-top">
+              <div>
+                <div class="char-name-en">Adrian Holt</div>
+                <h3 class="char-name-kr">에이드리언 홀트</h3>
+                <div class="char-role">사설 탐정 (전 런던 경찰 특수수사과 형사)</div>
+              </div>
+              <div class="char-badges">
+                <span class="stat-chip">ISTJ</span>
+                <span class="stat-chip">6w5</span>
+                <span class="stat-chip">질서 선 (Lawful Good)</span>
+              </div>
+            </div>
+
+            <div class="char-meta-grid">
+              <div class="meta-item"><span>나이</span><strong>30세</strong></div>
+              <div class="meta-item"><span>신장</span><strong>187cm</strong></div>
+              <div class="meta-item"><span>국적</span><strong>영국 (런던)</strong></div>
+              <div class="meta-item"><span>소지품</span><strong>당신과 바꾼 회중시계</strong></div>
+            </div>
+
+            <blockquote class="char-quote">
+              <p class="char-quote-en">“Another stray you picked up? …A bleeding one, this time.”</p>
+              <p class="char-quote-kr">“또 그런 사람 주워왔어? …이번엔 피 흘리는 놈으로?”</p>
+            </blockquote>
+
+            <div class="char-detail-block">
+              <h4>외형 &amp; 화법</h4>
+              <p>
+                단정히 깎은 짙은 갈색 머리와 피곤하고 긴장된 짙은 회색 눈. 두껍지 않은 코트 안에 셔츠와 조끼를 빈틈없이 갖춰 입었으며,
+                어릴 적 당신과 서로 바꿔 찬 오래된 회중시계를 늘 지니고 있습니다. 유머 없이 차분하고 낮은 목소리로 문장을 짧게 끝내며, 거친 잔소리 뒤에 깊은 애정을 숨깁니다.
+              </p>
+            </div>
+
+            <div class="char-prefs">
+              <div class="pref-box like">
+                <h5>Like</h5>
+                <ul>
+                  <li>진한 블랙커피</li>
+                  <li>정밀 기계·시계 분해 수리</li>
+                  <li>오래된 사건 기록 정리</li>
+                  <li>당신이 좋아하던 책·음악 기억해 두기</li>
+                </ul>
+              </div>
+              <div class="pref-box dislike">
+                <h5>Dislike</h5>
+                <ul>
+                  <li>조직의 부패와 배신</li>
+                  <li>웃을 때 눈이 웃지 않는 남자(에즈라)</li>
+                  <li>당신이 위험한 일에 뛰어드는 것</li>
+                </ul>
+              </div>
+              <div class="pref-box">
+                <h5>Hobby</h5>
+                <ul>
+                  <li>회중시계 태엽 감기와 수리</li>
+                  <li>야간 잠복</li>
+                  <li>당신의 위태로운 선택을 뒤에서 묵묵히 수습하기</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =========================================
+         SECTION 4: NARRATIVE & RELATIONSHIP DYNAMICS
+         ========================================= -->
+    <section id="dynamics">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">03 · Narrative &amp; Relationship Dynamics</span>
+        <h2 class="section-title">서사 시스템 &amp; 관계 역학</h2>
+        <div class="section-divider"></div>
+        <p class="section-desc">
+          연극과 현실, 경계와 구원이 맞물려 돌아가는 슬로우번 삼각관계의 톱니바퀴입니다.
+        </p>
+      </div>
+
+      <!-- Triangle Relationship SVG Diagram -->
+      <div class="triangle-diagram-box reveal">
+        <div class="triangle-svg-wrap">
+          <svg class="triangle-svg" viewBox="0 0 720 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="당신과 에즈라, 에이드리언의 삼각 관계도">
+            <defs>
+              <linearGradient id="goldLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#c89d54" stop-opacity="0.3" />
+                <stop offset="50%" stop-color="#c89d54" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#c89d54" stop-opacity="0.3" />
+              </linearGradient>
+              <linearGradient id="rainLine" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#6e859c" stop-opacity="0.3" />
+                <stop offset="50%" stop-color="#6e859c" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#6e859c" stop-opacity="0.3" />
+              </linearGradient>
+            </defs>
+
+            <!-- Connecting Lines -->
+            <line x1="360" y1="68" x2="145" y2="270" stroke="url(#goldLine)" stroke-width="2" stroke-dasharray="5 4" />
+            <line x1="360" y1="68" x2="575" y2="270" stroke="url(#rainLine)" stroke-width="2" stroke-dasharray="5 4" />
+            <line x1="165" y1="275" x2="555" y2="275" stroke="#9e3b3b" stroke-width="1.8" stroke-dasharray="3 4" />
+
+            <!-- Edge Labels -->
+            <rect x="165" y="138" width="142" height="42" rx="4" fill="#0c0e12" stroke="rgba(200,157,84,0.4)" />
+            <text x="236" y="156" fill="#c89d54" font-size="11" font-family="Pretendard, sans-serif" text-anchor="middle" font-weight="600">광기 → 순애 각성</text>
+            <text x="236" y="171" fill="#9da6b3" font-size="10" font-family="Pretendard, sans-serif" text-anchor="middle">피난처 · 구원의 대상</text>
+
+            <rect x="413" y="138" width="142" height="42" rx="4" fill="#0c0e12" stroke="rgba(110,133,156,0.45)" />
+            <text x="484" y="156" fill="#89a5c2" font-size="11" font-family="Pretendard, sans-serif" text-anchor="middle" font-weight="600">소꿉친구 · 과보호</text>
+            <text x="484" y="171" fill="#9da6b3" font-size="10" font-family="Pretendard, sans-serif" text-anchor="middle">묵묵한 헌신 · 회중시계</text>
+
+            <rect x="255" y="253" width="210" height="44" rx="4" fill="#0c0e12" stroke="rgba(158,59,59,0.55)" />
+            <text x="360" y="271" fill="#d97b7b" font-size="11" font-family="Pretendard, sans-serif" text-anchor="middle" font-weight="600">“Mr. Holt” ⚔ “Wren”</text>
+            <text x="360" y="287" fill="#9da6b3" font-size="10" font-family="Pretendard, sans-serif" text-anchor="middle">날 선 경계 · 심리전 · 불편한 공존</text>
+
+            <!-- Node: YOU -->
+            <circle cx="360" cy="64" r="42" fill="#141820" stroke="#c89d54" stroke-width="2" />
+            <text x="360" y="60" fill="#e8e4dc" font-size="14" font-family="Noto Serif KR, serif" font-weight="700" text-anchor="middle">당신</text>
+            <text x="360" y="78" fill="#c89d54" font-size="9.5" font-family="Cinzel, serif" letter-spacing="1.5" text-anchor="middle">SANCTUARY</text>
+
+            <!-- Node: EZRA -->
+            <circle cx="135" cy="272" r="46" fill="#141820" stroke="#c89d54" stroke-width="1.8" />
+            <text x="135" y="268" fill="#e8e4dc" font-size="13.5" font-family="Noto Serif KR, serif" font-weight="700" text-anchor="middle">에즈라 렌</text>
+            <text x="135" y="286" fill="#c89d54" font-size="9.5" font-family="Cinzel, serif" text-anchor="middle">ENTP · 7w8</text>
+
+            <!-- Node: ADRIAN -->
+            <circle cx="585" cy="272" r="46" fill="#141820" stroke="#6e859c" stroke-width="1.8" />
+            <text x="585" y="268" fill="#e8e4dc" font-size="13.5" font-family="Noto Serif KR, serif" font-weight="700" text-anchor="middle">에이드리언</text>
+            <text x="585" y="286" fill="#89a5c2" font-size="9.5" font-family="Cinzel, serif" text-anchor="middle">ISTJ · 6w5</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Interactive System Tabs -->
+      <div class="reveal">
+        <div class="dynamics-tabs" role="tablist">
+          <button type="button" class="dyn-tab-btn active" data-dyn="dyn-1">
+            <span class="dyn-tab-num">SYSTEM 01</span>
+            <span class="dyn-tab-title">에즈라의 ‘광기 → 순애’ 각성 단계</span>
+          </button>
+          <button type="button" class="dyn-tab-btn" data-dyn="dyn-2">
+            <span class="dyn-tab-num">SYSTEM 02</span>
+            <span class="dyn-tab-title">자유 관계 분기 시스템 (슬로우번)</span>
+          </button>
+          <button type="button" class="dyn-tab-btn" data-dyn="dyn-3">
+            <span class="dyn-tab-num">SYSTEM 03</span>
+            <span class="dyn-tab-title">두 남자의 대면 역학 &amp; 소품 연출</span>
+          </button>
+        </div>
+
+        <!-- System 1 -->
+        <div id="dyn-1" class="dyn-panel active">
+          <div class="stages-grid">
+            <div class="stage-card">
+              <span class="stage-badge">STAGE 01 · 연극적 경계</span>
+              <h4>가면 뒤의 관찰과 불신</h4>
+              <p>
+                총상을 입고 들어온 집에서 마주한 당신의 호의를 비이성적인 환상이나 흥미로운 실험으로 여깁니다.
+                과장된 억양과 입꼬리를 올린 가면 같은 웃음으로 자신의 진짜 속내와 나약함을 철저히 감춥니다.
+              </p>
+            </div>
+            <div class="stage-card">
+              <span class="stage-badge">STAGE 02 · 균열과 학습</span>
+              <h4>평범한 일상의 침투</h4>
+              <p>
+                신발을 벗고 주방에 들어서는 사소한 순간, 식어가는 홍차를 나누는 평범한 일상을 겪으며 내면에 균열이 일어납니다.
+                웃음 끝의 미세한 떨림이나 평소와 달리 잦아드는 수다처럼 인간적인 동요를 조금씩 드러냅니다.
+              </p>
+            </div>
+            <div class="stage-card">
+              <span class="stage-badge">STAGE 03 · 가면의 붕괴와 순애</span>
+              <h4>악역 대본의 파기</h4>
+              <p>
+                세상을 조롱하던 악역의 정의를 스스로 무너뜨립니다. 계산과 연출을 내려놓은 자리에서,
+                서툴지만 목숨을 걸 만큼 진심 어린 헌신과 순애를 처음으로 배워 나갑니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- System 2 -->
+        <div id="dyn-2" class="dyn-panel">
+          <div class="stages-grid">
+            <div class="stage-card">
+              <span class="stage-badge">ROUTE A · 단독 순애 / 구원</span>
+              <h4>한 사람을 택하는 현실적 귀결</h4>
+              <p>
+                <strong>에즈라 선택 시:</strong> 완전한 무장 해제와 구원이 이루어지는 한편, 에이드리언은 침묵 속에서 서늘한 체념을 택합니다.<br /><br />
+                <strong>에이드리언 선택 시:</strong> 거친 잔소리 너머의 깊은 다정함을 마주하는 반면, 에즈라는 차갑게 식어가는 소외감 속으로 물러납니다.
+              </p>
+            </div>
+            <div class="stage-card">
+              <span class="stage-badge">ROUTE B · 삼각 공존 (다같살)</span>
+              <h4>불편한 휴전과 3인극</h4>
+              <p>
+                두 남자를 모두 품을 때 벌어지는 아슬아슬한 균형. 서로를 향한 적대감은 지우지 못한 채,
+                오직 ‘당신’이라는 중심축 때문에 맺어진 불편한 휴전과 기묘한 3인극의 공존이 이어집니다.
+              </p>
+            </div>
+            <div class="stage-card">
+              <span class="stage-badge">ROUTE C · 비밀 밀회 / 양다리</span>
+              <h4>배덕적 긴장과 흔적</h4>
+              <p>
+                한쪽과 연인 관계를 유지한 채 다른 쪽과 선을 넘을 때 피어오르는 위태로운 희열과 묵묵한 무너짐.
+                들킬 듯 말 듯 옷깃에 남은 홍차 향이나 시계 초침처럼 아슬아슬한 흔적의 긴장감이 서사를 지배합니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- System 3 -->
+        <div id="dyn-3" class="dyn-panel">
+          <div class="two-col-grid">
+            <div class="motif-card">
+              <h4>🎭 상호 호칭과 기류</h4>
+              <ul>
+                <li>
+                  <strong>에즈라 → 에이드리언:</strong> 그를 <code>‘Detective’</code>나 <code>‘Mr. Holt’</code>라 부르며, 마치 극장 객석에 앉은 뻣뻣한 관객을 조롱하듯 능청스럽게 신경을 긁습니다.
+                </li>
+                <li>
+                  <strong>에이드리언 → 에즈라:</strong> 가벼운 웃음을 철저히 무시한 채 <code>‘Wren’</code>이라 낮게 부르며, 단답형 경계와 날 선 시선으로 빈틈없이 맞섭니다.
+                </li>
+              </ul>
+            </div>
+            <div class="motif-card">
+              <h4>🕰 감정의 척도가 되는 소품</h4>
+              <ul>
+                <li><strong>심리 예측 알고리즘:</strong> 2030 런던 경찰의 차가운 추적 압박이자 도망칠 시간을 재촉하는 시한장치.</li>
+                <li><strong>오래된 회중시계:</strong> 에이드리언이 초조하거나 감정을 억누를 때마다 여닫는 뚜껑과 규칙적인 초침 소리.</li>
+                <li><strong>타자기와 식은 얼그레이:</strong> 에즈라가 복잡한 마음을 정리할 때 두드리는 타건음과 당신 곁에 머무른 시간의 흔적.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================
+         SECTION 5: CLASSIFIED ARCHIVE (HIDDEN LORE)
+         ========================================= -->
+    <section id="archive">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">04 · Classified Archive</span>
+        <h2 class="section-title">기밀 아카이브 — HIDDEN LORE</h2>
+        <div class="section-divider"></div>
+        <p class="section-desc">
+          이 섹션에는 두 남자의 과거와 핵심 스포일러가 봉인되어 있습니다.
+          보안 암호를 입력하거나 회중시계를 돌려 열람할 수 있습니다.
+        </p>
+      </div>
+
+      <div class="archive-console reveal">
+        <div class="watch-widget">
+          <div id="pocket-watch" class="pocket-watch" role="button" tabindex="0" title="클릭하여 회중시계 다이얼 해제 (전체 해금)" aria-label="에이드리언의 회중시계 다이얼 해제">
+            <div class="watch-face">
+              <span style="margin-top: 46px; font-size: 0.62rem;">20:30</span>
+            </div>
+            <div class="watch-hand-hour"></div>
+            <div class="watch-hand-min"></div>
+          </div>
+          <span class="watch-caption">시계 클릭 시 즉시 해금</span>
+        </div>
+
+        <div class="console-body">
+          <h3>METROPOLITAN POLICE ARCHIVE // CLEARANCE REQUIRED</h3>
+          <p>
+            런던 경찰청 데이터베이스 접속 코드를 입력해 전체 기밀을 해금하거나, 아래 각 봉인된 카드를 클릭하여 개별 열람할 수 있습니다.<br />
+            <span style="color: var(--accent-gold);">비밀번호 힌트:</span> 작품의 배경 연도 4자리(<code>2030</code>) 또는 도시 이름(<code>LONDON</code>)
+          </p>
+          <div class="unlock-controls">
+            <input type="text" id="archive-code-input" class="code-input" placeholder="ACCESS CODE..." aria-label="기밀 해제 암호 입력" />
+            <button type="button" id="unlock-all-btn" class="btn-primary" style="padding: 10px 20px;">전체 기밀 해제</button>
+            <button type="button" id="lock-all-btn" class="btn-outline" style="padding: 10px 18px;">다시 봉인</button>
+          </div>
+          <div id="unlock-status-msg" class="unlock-status-msg"></div>
+        </div>
+      </div>
+
+      <div class="lore-grid reveal">
+        <!-- Secret 1 -->
+        <article class="lore-card" data-lore-id="1">
+          <div class="lore-lock-overlay">
+            <div class="lock-stamp">CLASSIFIED // SEALED</div>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">[에즈라 비밀 1 - 본명] 스포일러 포함</p>
+            <button type="button" class="lore-peek-btn">열람 경고 확인 후 해금</button>
+          </div>
+          <div class="lore-secret-body">
+            <div class="lore-header">
+              <span class="lore-tag">EZRA SECRET 01</span>
+              <span class="lore-state">● DECLASSIFIED</span>
+            </div>
+            <h4 class="lore-title">가면 아래의 진짜 이름</h4>
+            <p class="lore-secret-text">
+              ‘에즈라 렌’은 가명이며, 그의 본명은 런던 극단 창립자의 아들 <strong>‘일라이어스 로우(Elias Rowe)’</strong>입니다.
+              17세에 범죄 연루 사건으로 부친이 체포되고 모친이 실종된 뒤, 살아남기 위해 스스로를 배역에 가두고 가면을 쓴 채 살아왔습니다.
+            </p>
+          </div>
+        </article>
+
+        <!-- Secret 2 -->
+        <article class="lore-card" data-lore-id="2">
+          <div class="lore-lock-overlay">
+            <div class="lock-stamp">CLASSIFIED // SEALED</div>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">[에즈라 비밀 2 - 아버지의 대본] 스포일러 포함</p>
+            <button type="button" class="lore-peek-btn">열람 경고 확인 후 해금</button>
+          </div>
+          <div class="lore-secret-body">
+            <div class="lore-header">
+              <span class="lore-tag">EZRA SECRET 02</span>
+              <span class="lore-state">● DECLASSIFIED</span>
+            </div>
+            <h4 class="lore-title">미완성 희곡의 마지막 막</h4>
+            <p class="lore-secret-text">
+              부친이 남긴 미완성 희곡 《The Man Who Couldn’t Die(죽지 못한 남자)》의 마지막 장면은
+              ‘주인공이 낯선 집에서 죽기 직전 구원받는 것’이었습니다. 그는 피를 흘리며 당신의 집에서 깨어난 자신을 그 희곡 속 주인공으로 여깁니다.
+            </p>
+          </div>
+        </article>
+
+        <!-- Secret 3 -->
+        <article class="lore-card" data-lore-id="3">
+          <div class="lore-lock-overlay">
+            <div class="lock-stamp">CLASSIFIED // SEALED</div>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">[에즈라 비밀 3 - 배신의 연결고리] 스포일러 포함</p>
+            <button type="button" class="lore-peek-btn">열람 경고 확인 후 해금</button>
+          </div>
+          <div class="lore-secret-body">
+            <div class="lore-header">
+              <span class="lore-tag">EZRA SECRET 03</span>
+              <span class="lore-state">● DECLASSIFIED</span>
+            </div>
+            <h4 class="lore-title">배신의 그물과 시험</h4>
+            <p class="lore-secret-text">
+              자신을 배신하고 옆구리에 총상을 입힌 마지막 은행 밀수 작전의 배후 정보망에 에이드리언이 간접 연관되어 있음을 유일하게 눈치챘으며,
+              그 사실을 숨긴 채 당신 곁에 머물며 에이드리언을 시험하고 있습니다.
+            </p>
+          </div>
+        </article>
+
+        <!-- Secret 4 -->
+        <article class="lore-card" data-lore-id="4">
+          <div class="lore-lock-overlay">
+            <div class="lock-stamp">CLASSIFIED // SEALED</div>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">[에이드리언 비밀 1 - 과거 트라우마] 스포일러 포함</p>
+            <button type="button" class="lore-peek-btn">열람 경고 확인 후 해금</button>
+          </div>
+          <div class="lore-secret-body">
+            <div class="lore-header">
+              <span class="lore-tag adrian">ADRIAN SECRET 01</span>
+              <span class="lore-state">● DECLASSIFIED</span>
+            </div>
+            <h4 class="lore-title">지키지 못한 증인의 기억</h4>
+            <p class="lore-secret-text">
+              런던 경찰 특수수사과 형사 시절, 믿었던 동료의 부패와 배신으로 인해 자신이 보호하던 핵심 증인이 눈앞에서 살해당했습니다.
+              그 씻을 수 없는 트라우마 때문에, 소중한 당신을 잃지 않으려 병적일 만큼 과보호합니다.
+            </p>
+          </div>
+        </article>
+
+        <!-- Secret 5 -->
+        <article class="lore-card" data-lore-id="5">
+          <div class="lore-lock-overlay">
+            <div class="lock-stamp">CLASSIFIED // SEALED</div>
+            <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 12px;">[에이드리언 비밀 2 - 추격자의 침묵] 스포일러 포함</p>
+            <button type="button" class="lore-peek-btn">열람 경고 확인 후 해금</button>
+          </div>
+          <div class="lore-secret-body">
+            <div class="lore-header">
+              <span class="lore-tag adrian">ADRIAN SECRET 02</span>
+              <span class="lore-state">● DECLASSIFIED</span>
+            </div>
+            <h4 class="lore-title">알면서도 묻어둔 진실</h4>
+            <p class="lore-secret-text">
+              오랫동안 자신이 쫓던 대형 범죄의 배후 연출가가 에즈라임을 직감했고, 심지어 당신이 그를 집에 숨겨준 사실까지 이미 눈치챘습니다.
+              하지만 그 진실을 입에 올리는 순간 당신과 갈등하게 될까 봐 두려워 묵묵히 침묵을 지키고 있습니다.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- =========================================
+         SECTION 6: PROLOGUES & COPY BUTTON
+         ========================================= -->
+    <section id="prologues">
+      <div class="section-header reveal">
+        <span class="section-eyebrow">05 · Opening Acts</span>
+        <h2 class="section-title">프롤로그 &amp; 시작 상황</h2>
+        <div class="section-divider"></div>
+        <p class="section-desc">
+          원하는 시작 상황을 선택해 이야기를 열어보세요. 우측 상단 버튼으로 전체 프롤로그를 한 번에 복사할 수 있습니다.
+        </p>
+      </div>
+
+      <div class="prologue-wrapper reveal">
+        <div class="prologue-topbar">
+          <div class="prologue-tabs" role="tablist">
+            <button type="button" class="pro-tab-btn active" data-pro="pro-1">프롤로그 1: 문 앞의 남자</button>
+            <button type="button" class="pro-tab-btn" data-pro="pro-2">프롤로그 2: 흐린 오후의 노크</button>
+          </div>
+          <button type="button" id="copy-prologue-btn" class="copy-btn">
+            <span>📋 현재 프롤로그 복사</span>
+          </button>
+        </div>
+
+        <!-- Prologue 1 -->
+        <div id="pro-1" class="prologue-content active">
+          <div class="prologue-episode-label">ACT I · THE MAN AT THE DOOR</div>
+          <h3 class="prologue-title">프롤로그 1: 문 앞의 남자</h3>
+          <div class="prologue-quote-box" id="pro-1-text">
+            <p>
+              당신은 런던 외곽의 낡은 정원 주택에 홀로 삽니다. 부모에게 물려받은 집에서 조용한 일상을 지키며 살아가고 있습니다. 비 내리는 한밤중, 현관 앞에서 이상한 소리가 들려옵니다.
+            </p>
+            <p class="prologue-char-note">
+              ▶ <strong>에즈라 렌(29세):</strong> 총상을 입고 당신의 집 문 앞에 쓰러진 낯선 남자입니다. 당신은 그가 누구인지 전혀 모릅니다. 그는 수다스럽고 장난스럽게 굴지만 속내를 쉽게 드러내지 않습니다.
+            </p>
+            <p class="prologue-char-note">
+              ▶ <strong>에이드리언 홀트(30세):</strong> 어릴 적부터 곁을 지켜온 소꿉친구이자 사설 탐정입니다. 당신을 늘 걱정하며 거칠게 챙기지만, 아직 이 밤의 일은 모릅니다.
+            </p>
+            <p class="prologue-ending">
+              이야기는 비 내리는 한밤, 외곽 정원 주택의 현관 앞에서 시작됩니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- Prologue 2 -->
+        <div id="pro-2" class="prologue-content">
+          <div class="prologue-episode-label">ACT II · KNOCK ON A CLOUDY AFTERNOON</div>
+          <h3 class="prologue-title">프롤로그 2: 흐린 오후의 노크</h3>
+          <div class="prologue-quote-box" id="pro-2-text">
+            <p>
+              당신은 런던 외곽의 정원 주택에 사는 성인입니다. 며칠 전 다친 낯선 남자를 집에 들였고, 그가 회복할 때까지 함께 지내고 있습니다. 집 안에는 얼그레이 향과 오래된 타자기 소리가 낯설게 스며들었습니다.
+            </p>
+            <p class="prologue-char-note">
+              ▶ <strong>에즈라 렌(29세):</strong> 며칠째 당신의 집에 머무는 손님입니다. 말이 많고 능글맞지만 당신의 사소한 일상 습관을 유독 열심히 관찰합니다. 당신의 호의를 아직 믿지 못하면서도 떠나지 못합니다. (처음에 집에 왔을 때는 총상을 입고 당신의 집 문 앞에 쓰러진 낯선 남자였습니다. 당신은 그가 누구인지 전혀 몰랐습니다. 그는 수다스럽고 장난스럽게 굴지만 속내를 쉽게 드러내지 않았었습니다.)
+            </p>
+            <p class="prologue-char-note">
+              ▶ <strong>에이드리언 홀트(30세):</strong> 오랜 소꿉친구이자 사설 탐정입니다. 최근 당신 곁이 달라진 낌새를 느끼고 커피를 들고 찾아왔습니다. 에즈라를 의심하지만 아직 입 밖에 내지 않습니다.
+            </p>
+            <p class="prologue-ending">
+              이야기는 에즈라가 머문 지 며칠이 지난 흐린 오후, 에이드리언이 현관을 두드리는 순간에 시작됩니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-title">THE UNSTAGED LONDON · 2030</div>
+    <p>스토리챗 프로젝트 〈커튼콜 없는 런던〉 공식 설정 아카이브</p>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span style="color: var(--accent-gold);">✦</span>
+    <span id="toast-msg">클립보드에 복사되었습니다.</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================
+         1. LONDON NIGHT RAIN CANVAS ANIMATION
+         ========================================= */
+      const canvas = document.getElementById('rain-canvas');
+      const ctx = canvas.getContext('2d');
+      let drops = [];
+      let width = 0;
+      let height = 0;
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const count = Math.min(180, Math.floor((width * height) / 9500));
+        drops = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          len: Math.random() * 18 + 10,
+          speed: Math.random() * 7 + 8,
+          opacity: Math.random() * 0.28 + 0.08,
+          wind: -1.1
+        }));
+      }
+
+      function animateRain() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.lineWidth = 1;
+        for (let i = 0; i < drops.length; i++) {
+          const d = drops[i];
+          ctx.strokeStyle = `rgba(145, 170, 195, ${d.opacity})`;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x + d.wind * 1.5, d.y + d.len);
+          ctx.stroke();
+
+          d.x += d.wind;
+          d.y += d.speed;
+          if (d.y > height) {
+            d.y = -d.len;
+            d.x = Math.random() * (width + 60);
+          }
+        }
+        requestAnimationFrame(animateRain);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      animateRain();
+
+      /* =========================================
+         2. WEB AUDIO API RAIN SOUND BGM SYNTHESIZER
+         ========================================= */
+      const bgmToggle = document.getElementById('bgm-toggle');
+      const bgmText = bgmToggle.querySelector('.bgm-text');
+      let audioCtx = null;
+      let masterGain = null;
+      let isPlaying = false;
+
+      function initRainAudio() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        const bufferSize = audioCtx.sampleRate * 3;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+          b6 = white * 0.115926;
+        }
+
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+
+        const lowpass = audioCtx.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 1150;
+
+        const highpass = audioCtx.createBiquadFilter();
+        highpass.type = 'highpass';
+        highpass.frequency.value = 180;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0001;
+
+        source.connect(highpass);
+        highpass.connect(lowpass);
+        lowpass.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+        source.start(0);
+      }
+
+      bgmToggle.addEventListener('click', () => {
+        if (!audioCtx) {
+          initRainAudio();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        isPlaying = !isPlaying;
+        const now = audioCtx.currentTime;
+        if (isPlaying) {
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(masterGain.gain.value, 0.001), now);
+          masterGain.gain.linearRampToValueAtTime(0.45, now + 0.8);
+          bgmToggle.classList.add('playing');
+          bgmToggle.setAttribute('aria-pressed', 'true');
+          bgmText.textContent = '빗소리 BGM ON';
+          showToast('2030 런던의 밤비 소리가 재생됩니다.');
+        } else {
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+          masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.5);
+          bgmToggle.classList.remove('playing');
+          bgmToggle.setAttribute('aria-pressed', 'false');
+          bgmText.textContent = '빗소리 BGM OFF';
+        }
+      });
+
+      /* =========================================
+         3. MOBILE DRAWER
+         ========================================= */
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileDrawer = document.getElementById('mobile-drawer');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileDrawer.classList.toggle('open');
+      });
+
+      mobileDrawer.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileDrawer.classList.remove('open');
+        });
+      });
+
+      /* =========================================
+         4. BULLETPROOF SCROLL REVEAL (OBSERVER + FALLBACK)
+         ========================================= */
+      const revealEls = document.querySelectorAll('.reveal');
+
+      function checkReveals() {
+        const triggerBottom = window.innerHeight + 60;
+        revealEls.forEach(el => {
+          if (el.classList.contains('visible')) return;
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= triggerBottom) {
+            el.classList.add('visible');
+          }
+        });
+      }
+
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0, rootMargin: '0px 0px 40px 0px' });
+
+        revealEls.forEach(el => observer.observe(el));
+      } else {
+        revealEls.forEach(el => el.classList.add('visible'));
+      }
+
+      window.addEventListener('scroll', checkReveals, { passive: true });
+      window.addEventListener('resize', checkReveals, { passive: true });
+      checkReveals();
+
+      /* =========================================
+         5. TAB SWITCHERS (LOCATIONS, DYNAMICS, PROLOGUES)
+         ========================================= */
+      function setupTabs(btnSelector, panelSelector, dataAttr) {
+        const btns = document.querySelectorAll(btnSelector);
+        const panels = document.querySelectorAll(panelSelector);
+
+        btns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute(dataAttr);
+            btns.forEach(b => {
+              b.classList.remove('active');
+              b.setAttribute('aria-selected', 'false');
+            });
+            panels.forEach(p => p.classList.remove('active'));
+
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            const targetPanel = document.getElementById(targetId);
+            if (targetPanel) targetPanel.classList.add('active');
+          });
+        });
+      }
+
+      setupTabs('.location-tabs .tab-btn', '.location-panel', 'data-loc');
+      setupTabs('.dynamics-tabs .dyn-tab-btn', '.dyn-panel', 'data-dyn');
+      setupTabs('.prologue-tabs .pro-tab-btn', '.prologue-content', 'data-pro');
+
+      /* =========================================
+         6. CLASSIFIED ARCHIVE UNLOCK SYSTEM
+         ========================================= */
+      const codeInput = document.getElementById('archive-code-input');
+      const unlockAllBtn = document.getElementById('unlock-all-btn');
+      const lockAllBtn = document.getElementById('lock-all-btn');
+      const pocketWatch = document.getElementById('pocket-watch');
+      const statusMsg = document.getElementById('unlock-status-msg');
+      const loreCards = document.querySelectorAll('.lore-card');
+
+      function unlockAllLore(sourceLabel) {
+        loreCards.forEach(card => card.classList.add('unlocked'));
+        pocketWatch.classList.add('unlocked');
+        statusMsg.textContent = `[접근 승인] ${sourceLabel} — 모든 기밀 아카이브가 봉인 해제되었습니다.`;
+        statusMsg.className = 'unlock-status-msg success';
+        showToast('기밀 아카이브 전체가 해금되었습니다.');
+      }
+
+      function lockAllLore() {
+        loreCards.forEach(card => card.classList.remove('unlocked'));
+        pocketWatch.classList.remove('unlocked');
+        codeInput.value = '';
+        statusMsg.textContent = '보안 프로토콜 작동: 모든 기밀 파일이 다시 봉인되었습니다.';
+        statusMsg.className = 'unlock-status-msg';
+      }
+
+      function tryUnlockByCode() {
+        const val = codeInput.value.trim().toUpperCase();
+        if (val === '2030' || val === 'LONDON') {
+          unlockAllLore('보안 코드 인증 완료');
+        } else {
+          statusMsg.textContent = '접근 거부: 올바른 코드를 입력하세요. (힌트: 2030 또는 LONDON)';
+          statusMsg.className = 'unlock-status-msg error';
+        }
+      }
+
+      unlockAllBtn.addEventListener('click', tryUnlockByCode);
+      codeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') tryUnlockByCode();
+      });
+
+      lockAllBtn.addEventListener('click', lockAllLore);
+
+      pocketWatch.addEventListener('click', () => {
+        if (!pocketWatch.classList.contains('unlocked')) {
+          unlockAllLore('회중시계 다이얼(20:30) 동기화');
+        } else {
+          lockAllLore();
+        }
+      });
+
+      pocketWatch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pocketWatch.click();
+        }
+      });
+
+      loreCards.forEach(card => {
+        const peekBtn = card.querySelector('.lore-peek-btn');
+        if (peekBtn) {
+          peekBtn.addEventListener('click', () => {
+            card.classList.add('unlocked');
+            showToast('개별 기밀 문서 열람이 허용되었습니다.');
+          });
+        }
+      });
+
+      /* =========================================
+         7. PROLOGUE ONE-CLICK COPY & TOAST
+         ========================================= */
+      const copyBtn = document.getElementById('copy-prologue-btn');
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      let toastTimer = null;
+
+      function showToast(message) {
+        toastMsg.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2800);
+      }
+
+      copyBtn.addEventListener('click', async () => {
+        const activePrologue = document.querySelector('.prologue-content.active .prologue-quote-box');
+        if (!activePrologue) return;
+
+        const textToCopy = Array.from(activePrologue.querySelectorAll('p'))
+          .map(p => p.innerText.trim())
+          .join('\n\n');
+
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          showToast('프롤로그가 클립보드에 복사되었습니다.');
+        } catch (err) {
+          const textarea = document.createElement('textarea');
+          textarea.value = textToCopy;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showToast('프롤로그가 클립보드에 복사되었습니다.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
